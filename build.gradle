@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+
+version = project.plugin_version
+group = project.maven_group
+base.archivesName = project.plugin_name
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.rusherhack.org/snapshots' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    compileOnly "org.rusherhack:rusherhack-api:${project.minecraft_version}-SNAPSHOT"
+}
+
+loom {
+    runConfigs.configureEach { ideConfigGenerated = false }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
+    filesMatching('rusherhack-plugin.json') { expand(project: project) }
+}
+
+jar {
+    manifest.attributes('Minecraft-Version': project.minecraft_version)
+}

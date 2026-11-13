@@ -1,0 +1,8 @@
+{
+  "Plugin-Class": "me.marni.sourcegui.SourcePlugin",
+  "Name": "Source VGUI",
+  "Version": "${project.plugin_version}",
+  "Description": "GoldSrc and Source VGUI2 themes for RusherHack",
+  "Authors": ["ItzMarni"],
+  "Minecraft-Versions": ["${project.minecraft_version}"]
+}
