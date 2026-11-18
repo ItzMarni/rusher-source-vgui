@@ -1,5 +1,7 @@
 package me.marni.sourcegui.window;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.render.ScrollTrack;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
@@ -191,7 +193,7 @@ public final class SourceViews extends WindowViewHandlerBase {
             return handleListClick(list, mouseX, mouseY, button);
         }
 
-        boolean clickedScrollbar = button == 0 && mouseX >= view.getX() + view.getWidth() - scrollWidth();
+        boolean clickedScrollbar = button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= view.getX() + view.getWidth() - scrollWidth();
         if (view instanceof ScrollableView scroll && scroll.canScroll() && clickedScrollbar) {
             handleScrollbarClick(scroll, mouseY);
             return true;
@@ -208,7 +210,7 @@ public final class SourceViews extends WindowViewHandlerBase {
             double width = tabWidth(tabs, tab);
             boolean hovered = Vgui.contains(mouseX, mouseY, tabX, tabs.getY(), width, tabHeight);
 
-            if (button == 0 && hovered) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && hovered) {
                 WindowView previous = tabs.getActiveTabView();
                 if (previous != null) {
                     previous.unfocus();
@@ -232,7 +234,7 @@ public final class SourceViews extends WindowViewHandlerBase {
             double width = list.getColumnWidth(column);
             boolean hovered = Vgui.contains(mouseX, mouseY, columnX, list.getY(), width, COLUMN_HEIGHT);
 
-            if (button == 0 && hovered) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && hovered) {
                 list.sortByColumn(column);
                 return true;
             }

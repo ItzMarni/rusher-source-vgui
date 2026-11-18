@@ -1,5 +1,7 @@
 package me.marni.sourcegui.window;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.SourceTheme;
 import me.marni.sourcegui.render.PixelGrid;
 import me.marni.sourcegui.render.SourceIcon;
@@ -82,6 +84,7 @@ public final class SourceWindows extends WindowHandlerBase {
 
     @Override
     public void renderElements(RenderContext context, double mouseX, double mouseY) {
+        controls.updateTextInput();
         super.renderElements(context, mouseX, mouseY);
         boolean building = getRenderer().isBuilding();
 
@@ -100,8 +103,8 @@ public final class SourceWindows extends WindowHandlerBase {
     }
 
     @Override
-    public boolean keyTyped(int key, int scanCode, int modifiers) {
-        return controls.keyPopup(key) || super.keyTyped(key, scanCode, modifiers);
+    public boolean keyTyped(int key, int keycode, int modifiers) {
+        return controls.keyPopup(key) || super.keyTyped(key, keycode, modifiers);
     }
 
     @Override
@@ -133,7 +136,7 @@ public final class SourceWindows extends WindowHandlerBase {
 
         var chrome = new WindowChrome(x, y, width, height);
 
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (chrome.overButton(0, mouseX, mouseY)) {
                 window.onClose();
 

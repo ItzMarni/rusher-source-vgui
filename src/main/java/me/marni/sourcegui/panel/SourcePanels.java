@@ -1,5 +1,7 @@
 package me.marni.sourcegui.panel;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -14,7 +16,6 @@ import me.marni.sourcegui.render.VguiStyle;
 
 import net.minecraft.util.ARGB;
 
-import org.lwjgl.glfw.GLFW;
 import org.rusherhack.client.api.RusherHackAPI;
 import org.rusherhack.client.api.feature.module.IModule;
 import org.rusherhack.client.api.feature.module.ModuleCategory;
@@ -79,7 +80,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
     private void releaseMouse() {
         menu.release();
         for (SourcePanel panel : panels) {
-            panel.mouseReleased(0, 0, 0);
+            panel.mouseReleased(0, 0, InputConstants.MOUSE_BUTTON_LEFT);
         }
     }
 
@@ -263,7 +264,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             focus(null);
             menu.release();
             for (SourcePanel panel : panels) {
-                panel.mouseReleased(0, 0, 0);
+                panel.mouseReleased(0, 0, InputConstants.MOUSE_BUTTON_LEFT);
                 panel.showPage(null);
             }
 
@@ -283,8 +284,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             return;
         }
 
-        int leftButton = GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        if (leftButton != GLFW.GLFW_PRESS) {
+        if (!mc.mouseHandler.isLeftPressed()) {
             releaseMouse();
 
             if (colorDialog != null) {
@@ -467,9 +467,9 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
     }
 
     @Override
-    public boolean keyTyped(int key, int scanCode, int modifiers) {
+    public boolean keyTyped(int key, int keycode, int modifiers) {
         if (colorDialog != null) {
-            colorDialog.key(key, scanCode, modifiers);
+            colorDialog.key(key, keycode, modifiers);
 
             if (!colorDialog.isOpen()) {
                 closeColor();
@@ -488,7 +488,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             return true;
         }
 
-        if (focused != null && focused.keyTyped(key, scanCode, modifiers)) {
+        if (focused != null && focused.keyTyped(key, keycode, modifiers)) {
             return true;
         }
 
@@ -496,7 +496,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             return true;
         }
 
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             releaseMouse();
             focus(null);
         }
@@ -530,11 +530,11 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
 
     @Override
     protected void consumeMouseRelease(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             menu.release();
         }
 
-        if (colorDialog != null && button == 0) {
+        if (colorDialog != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             colorDialog.release();
         }
 

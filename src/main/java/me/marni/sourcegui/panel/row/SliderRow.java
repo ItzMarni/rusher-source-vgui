@@ -1,5 +1,7 @@
 package me.marni.sourcegui.panel.row;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.panel.SourcePanel;
 import me.marni.sourcegui.render.SliderTrack;
 import me.marni.sourcegui.render.Vgui;
@@ -104,7 +106,7 @@ public final class SliderRow extends Row {
 
     @Override
     protected boolean activate(double mx, double my, int button) {
-        if (button != 0) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
 
@@ -139,8 +141,8 @@ public final class SliderRow extends Row {
     }
 
     @Override
-    public boolean keyTyped(int key, int scanCode, int modifiers) {
-        return input.key(key, scanCode, modifiers);
+    public boolean keyTyped(int key, int keycode, int modifiers) {
+        return input.key(key, keycode, modifiers);
     }
 
     @Override

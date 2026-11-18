@@ -1,5 +1,7 @@
 package me.marni.sourcegui.panel;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -299,10 +301,10 @@ public final class SourcePanel extends PanelBase<Row> implements IDraggable {
         if (page == null && mouseY < getY() + Vgui.TITLE_HEIGHT) {
             var chrome = new WindowChrome(getX(), getY(), getWidth(), getHeight());
 
-            if (button == 1 || (button == 0 && chrome.overButton(0, mouseX, mouseY))) {
+            if (button == InputConstants.MOUSE_BUTTON_RIGHT || (button == InputConstants.MOUSE_BUTTON_LEFT && chrome.overButton(0, mouseX, mouseY))) {
                 collapsed = !collapsed;
                 source.focus(null);
-            } else if (button == 0) {
+            } else if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 dragging = true;
                 dragX = mouseX - getX();
                 dragY = mouseY - getY();
@@ -312,7 +314,7 @@ public final class SourcePanel extends PanelBase<Row> implements IDraggable {
         }
 
         if (bodyHovered(mouseX, mouseY)) {
-            if (button == 0 && contentHeight > bodyHeight() && scrollbar().contains(mouseX, mouseY)) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && contentHeight > bodyHeight() && scrollbar().contains(mouseX, mouseY)) {
                 var scrollbar = scrollbar();
                 var thumb = scrollbar.thumb(bodyHeight(), contentHeight, scrollOffset());
                 int arrow = scrollbar.arrowAt(mouseY);
@@ -403,7 +405,7 @@ public final class SourcePanel extends PanelBase<Row> implements IDraggable {
     }
 
     @Override
-    public boolean keyTyped(int key, int scanCode, int modifiers) {
+    public boolean keyTyped(int key, int keycode, int modifiers) {
         return false;
     }
 

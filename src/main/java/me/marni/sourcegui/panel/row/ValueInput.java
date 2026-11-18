@@ -1,9 +1,12 @@
 package me.marni.sourcegui.panel.row;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
 
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.Minecraft;
+
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.font.IFontRenderer;
 import org.rusherhack.client.api.utils.objects.TextField;
@@ -40,12 +43,21 @@ final class ValueInput {
         input.reset();
         input.insertText(getter.get());
         input.setHighlightPos(0);
-        editing = true;
+        setEditing(true);
         invalid = false;
+    }
+
+    private void setEditing(boolean editing) {
+        this.editing = editing;
+        Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, editing);
     }
 
     void render(IRenderer2D renderer, IFontRenderer font, VguiStyle style,
             double x, double y, double width, double height, int fill, String display) {
+        if (editing) {
+            Minecraft.getInstance().textInputManager().startTextInput(this);
+        }
+
         int textColor = invalid ? Vgui.ERROR_TEXT : style.palette().text();
         style.textField(renderer, font, editing ? input : null, display, x, y, width, height, fill, textColor);
     }
@@ -59,22 +71,22 @@ final class ValueInput {
         return input.charTyped(character);
     }
 
-    boolean key(int key, int scanCode, int modifiers) {
+    boolean key(int key, int keycode, int modifiers) {
         if (!editing) {
             return false;
         }
 
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            editing = false;
+        if (key == InputConstants.KEY_ESCAPE) {
+            setEditing(false);
             invalid = false;
-        } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_TAB) {
+        } else if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_TAB) {
             invalid = !commit.test(input.getDisplayText());
-            editing = invalid;
-            if (key == GLFW.GLFW_KEY_TAB && !invalid) {
+            setEditing(invalid);
+            if (key == InputConstants.KEY_TAB && !invalid) {
                 return false;
             }
         } else {
-            input.keyTyped(key, scanCode, modifiers);
+            input.keyTyped(key, keycode, modifiers);
         }
 
         return true;
@@ -85,7 +97,7 @@ final class ValueInput {
             commit.test(input.getDisplayText());
         }
 
-        editing = false;
+        setEditing(false);
         invalid = false;
     }
 }

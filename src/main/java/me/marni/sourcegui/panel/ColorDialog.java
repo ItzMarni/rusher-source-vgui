@@ -1,12 +1,14 @@
 package me.marni.sourcegui.panel;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
 import me.marni.sourcegui.render.WindowChrome;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.ARGB;
 
-import org.lwjgl.glfw.GLFW;
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.font.IFontRenderer;
 import org.rusherhack.client.api.setting.ColorSetting;
@@ -82,6 +84,7 @@ public final class ColorDialog {
     }
 
     public void close() {
+        setHexEditing(false);
         open = false;
         release();
     }
@@ -155,6 +158,10 @@ public final class ColorDialog {
             int frameColor, int inputColor, VguiStyle style) {
         if (!open) {
             return;
+        }
+
+        if (editingHex) {
+            Minecraft.getInstance().textInputManager().startTextInput(this);
         }
 
         updateDrag(mouseX, mouseY);
@@ -344,7 +351,7 @@ public final class ColorDialog {
             return;
         }
 
-        if (button != 0 || handleActionClick(mouseX, mouseY)) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || handleActionClick(mouseX, mouseY)) {
             return;
         }
 
@@ -398,8 +405,13 @@ public final class ColorDialog {
 
     private void startHexEditing() {
         syncHex();
-        editingHex = true;
+        setHexEditing(true);
         hexInput.setHighlightPos(0);
+    }
+
+    private void setHexEditing(boolean editing) {
+        editingHex = editing;
+        Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, editing);
     }
 
     private boolean startDrag(double mouseX, double mouseY) {
@@ -415,7 +427,7 @@ public final class ColorDialog {
             return false;
         }
 
-        editingHex = false;
+        setHexEditing(false);
         invalidHex = false;
         updateDrag(mouseX, mouseY);
         return true;
@@ -455,20 +467,20 @@ public final class ColorDialog {
             return false;
         }
 
-        editingHex = false;
+        setHexEditing(false);
         syncHex();
 
         return true;
     }
 
-    public void key(int key, int scanCode, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public void key(int key, int keycode, int modifiers) {
+        if (key == InputConstants.KEY_ESCAPE) {
             close();
 
             return;
         }
 
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             if (editingHex) {
                 finishHex();
             } else {
@@ -479,7 +491,7 @@ public final class ColorDialog {
             return;
         }
 
-        if (key == GLFW.GLFW_KEY_TAB) {
+        if (key == InputConstants.KEY_TAB) {
             if (editingHex) {
                 finishHex();
             } else {
@@ -491,7 +503,7 @@ public final class ColorDialog {
 
         if (editingHex) {
             invalidHex = false;
-            hexInput.keyTyped(key, scanCode, modifiers);
+            hexInput.keyTyped(key, keycode, modifiers);
         }
     }
 

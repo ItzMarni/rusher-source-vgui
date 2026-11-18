@@ -1,13 +1,15 @@
 package me.marni.sourcegui.panel;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import me.marni.sourcegui.render.SourceIcon;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
 import me.marni.sourcegui.render.WindowChrome;
 
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.KeyEvent;
+
 import org.rusherhack.client.api.render.RenderContext;
 
 import java.util.ArrayList;
@@ -350,12 +352,12 @@ final class SourceMenu {
         boolean closeClicked = chrome.overButton(0, mouseX, mouseY)
                 || Vgui.contains(mouseX, mouseY, closeX, closeY, CLOSE_WIDTH, CLOSE_HEIGHT);
 
-        if (button == 0 && closeClicked) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && closeClicked) {
             source.closeMenu();
             return true;
         }
 
-        if (button == 0 && chrome.overResizeGrip(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && chrome.overResizeGrip(mouseX, mouseY)) {
             resizing = true;
             dragX = mouseX - x - width;
             dragY = mouseY - y - height;
@@ -363,7 +365,7 @@ final class SourceMenu {
             return true;
         }
 
-        if (button == 0 && mouseY < y + titleHeight()) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseY < y + titleHeight()) {
             moving = true;
             dragX = mouseX - x;
             dragY = mouseY - y;
@@ -372,7 +374,7 @@ final class SourceMenu {
         }
 
         if (source.theme().style() == VguiStyle.VGUI2 && overTabStrip(mouseX, mouseY)) {
-            if (button == 0 && tabsOverflow) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && tabsOverflow) {
                 for (int direction : new int[]{-1, 1}) {
                     if (overTabScrollButton(direction, mouseX, mouseY)) {
                         scrollTabs(direction * (tabRight - tabLeft) / 2);
@@ -390,7 +392,7 @@ final class SourceMenu {
                 || Vgui.contains(mouseX, mouseY, tabLeft, tabTop, tabRight - tabLeft, tabHeight);
         if (overTabs) {
             for (Tab tab : tabs) {
-                if (button == 0 && tab.contains(mouseX, mouseY)) {
+                if (button == InputConstants.MOUSE_BUTTON_LEFT && tab.contains(mouseX, mouseY)) {
                     select(tab.panel());
                     return true;
                 }
@@ -411,7 +413,7 @@ final class SourceMenu {
 
         source.focus(null);
         if (active != null) {
-            active.mouseReleased(0, 0, 0);
+            active.mouseReleased(0, 0, InputConstants.MOUSE_BUTTON_LEFT);
         }
 
         active = panel;
@@ -452,7 +454,8 @@ final class SourceMenu {
     }
 
     boolean key(int key, int modifiers) {
-        if (key != GLFW.GLFW_KEY_TAB || (modifiers & GLFW.GLFW_MOD_CONTROL) == 0 || tabs.isEmpty()) {
+        KeyEvent event = new KeyEvent(key, 0, modifiers);
+        if (key != InputConstants.KEY_TAB || !event.hasControlDown() || tabs.isEmpty()) {
             return false;
         }
 
@@ -464,7 +467,7 @@ final class SourceMenu {
             }
         }
 
-        int direction = (modifiers & GLFW.GLFW_MOD_SHIFT) == 0 ? 1 : -1;
+        int direction = event.hasShiftDown() ? -1 : 1;
         select(tabs.get(Math.floorMod(current + direction, tabs.size())).panel());
         return true;
     }

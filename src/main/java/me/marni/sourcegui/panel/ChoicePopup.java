@@ -1,10 +1,11 @@
 package me.marni.sourcegui.panel;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiPalette;
 import me.marni.sourcegui.render.VguiStyle;
 
-import org.lwjgl.glfw.GLFW;
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.font.IFontRenderer;
 
@@ -162,7 +163,7 @@ public final class ChoicePopup {
         int index = optionAt(mouseX, mouseY);
         close();
 
-        if (button == 0 && index >= 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && index >= 0) {
             options.get(index).select().run();
         }
     }
@@ -186,17 +187,17 @@ public final class ChoicePopup {
 
         int lastIndex = options.size() - 1;
         switch (key) {
-            case GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_TAB -> close();
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> {
+            case InputConstants.KEY_ESCAPE, InputConstants.KEY_TAB -> close();
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_SPACE -> {
                 close();
                 options.get(highlightedIndex).select().run();
             }
-            case GLFW.GLFW_KEY_UP -> highlightedIndex = Math.max(0, highlightedIndex - 1);
-            case GLFW.GLFW_KEY_DOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + 1);
-            case GLFW.GLFW_KEY_HOME -> highlightedIndex = 0;
-            case GLFW.GLFW_KEY_END -> highlightedIndex = lastIndex;
-            case GLFW.GLFW_KEY_PAGE_UP -> highlightedIndex = Math.max(0, highlightedIndex - visibleCount);
-            case GLFW.GLFW_KEY_PAGE_DOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + visibleCount);
+            case InputConstants.KEY_UP -> highlightedIndex = Math.max(0, highlightedIndex - 1);
+            case InputConstants.KEY_DOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + 1);
+            case InputConstants.KEY_HOME -> highlightedIndex = 0;
+            case InputConstants.KEY_END -> highlightedIndex = lastIndex;
+            case InputConstants.KEY_PAGEUP -> highlightedIndex = Math.max(0, highlightedIndex - visibleCount);
+            case InputConstants.KEY_PAGEDOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + visibleCount);
             default -> {}
         }
 

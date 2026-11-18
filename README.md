@@ -1,6 +1,6 @@
 # Source VGUI
 
-GoldSrc and Half-Life 2-style themes for RusherHack on Minecraft **26.2**.
+GoldSrc and Half-Life 2-style themes for RusherHack on Minecraft **26.3**.
 
 ## Install
 
