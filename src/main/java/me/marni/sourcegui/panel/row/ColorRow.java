@@ -1,9 +1,8 @@
 package me.marni.sourcegui.panel.row;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import me.marni.sourcegui.panel.ColorDialog;
 import me.marni.sourcegui.panel.SourcePanel;
+import me.marni.sourcegui.platform.Input;
 import me.marni.sourcegui.render.Vgui;
 
 import org.rusherhack.client.api.render.RenderContext;
@@ -38,7 +37,7 @@ public final class ColorRow extends Row {
 
     @Override
     protected boolean activate(double mx, double my, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) {
+        if (button != Input.MOUSE_LEFT && button != Input.MOUSE_RIGHT) {
             return false;
         }
 

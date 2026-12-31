@@ -1,14 +1,11 @@
 package me.marni.sourcegui.window;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import me.marni.sourcegui.SourceTheme;
 import me.marni.sourcegui.panel.ChoicePopup;
+import me.marni.sourcegui.platform.Input;
+import me.marni.sourcegui.platform.Platform;
 import me.marni.sourcegui.render.Vgui;
 
-import net.minecraft.client.Minecraft;
-
-import org.rusherhack.client.api.RusherHackAPI;
 import org.rusherhack.client.api.ui.window.WindowContentHandlerBase;
 import org.rusherhack.client.api.ui.window.content.ListItemContent;
 import org.rusherhack.client.api.ui.window.content.WindowContent;
@@ -63,13 +60,12 @@ public final class SourceControls extends WindowContentHandlerBase {
     @Override
     public void renderTextField(TextFieldComponent field, double mouseX, double mouseY, WindowView view) {
         if (acceptsTextInput(field)) {
-            var input = Minecraft.getInstance().textInputManager();
             if (textInputOwner != null && textInputOwner != field) {
-                input.stopTextInput(textInputOwner);
+                Platform.get().setTextInput(textInputOwner, false);
             }
 
             textInputOwner = field;
-            input.startTextInput(field);
+            Platform.get().setTextInput(field, true);
         }
 
         theme.style().bevel(field.getRenderer(), field.getX(), field.getY(), field.getWidth(), field.getHeight(),
@@ -79,12 +75,12 @@ public final class SourceControls extends WindowContentHandlerBase {
 
     private boolean acceptsTextInput(TextFieldComponent field) {
         return field.isFocused() && field.getWindow().isFocused() && !field.getWindow().isHidden()
-                && Minecraft.getInstance().gui.screen() == RusherHackAPI.getThemeManager().getWindowsScreen();
+                && Platform.get().isWindowsScreenOpen();
     }
 
     void updateTextInput() {
         if (textInputOwner != null && !acceptsTextInput(textInputOwner)) {
-            Minecraft.getInstance().textInputManager().stopTextInput(textInputOwner);
+            Platform.get().setTextInput(textInputOwner, false);
             textInputOwner = null;
         }
     }
@@ -106,7 +102,7 @@ public final class SourceControls extends WindowContentHandlerBase {
     @Override
     public boolean handleMouseClicked(WindowContent content, double mouseX, double mouseY, int button, WindowView view) {
         if (content instanceof ComboBoxComponent box) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT && box.isHovered(mouseX, mouseY)) {
+            if (button == Input.MOUSE_LEFT && box.isHovered(mouseX, mouseY)) {
                 boolean opening = !box.isOpen();
                 closePopup();
                 if (opening && !box.getOptions().isEmpty()) {

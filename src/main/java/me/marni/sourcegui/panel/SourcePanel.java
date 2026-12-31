@@ -1,12 +1,11 @@
 package me.marni.sourcegui.panel;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import me.marni.sourcegui.panel.row.Row;
+import me.marni.sourcegui.platform.Input;
 import me.marni.sourcegui.render.ScrollTrack;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
@@ -301,10 +300,10 @@ public final class SourcePanel extends PanelBase<Row> implements IDraggable {
         if (page == null && mouseY < getY() + Vgui.TITLE_HEIGHT) {
             var chrome = new WindowChrome(getX(), getY(), getWidth(), getHeight());
 
-            if (button == InputConstants.MOUSE_BUTTON_RIGHT || (button == InputConstants.MOUSE_BUTTON_LEFT && chrome.overButton(0, mouseX, mouseY))) {
+            if (button == Input.MOUSE_RIGHT || (button == Input.MOUSE_LEFT && chrome.overButton(0, mouseX, mouseY))) {
                 collapsed = !collapsed;
                 source.focus(null);
-            } else if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            } else if (button == Input.MOUSE_LEFT) {
                 dragging = true;
                 dragX = mouseX - getX();
                 dragY = mouseY - getY();
@@ -314,7 +313,7 @@ public final class SourcePanel extends PanelBase<Row> implements IDraggable {
         }
 
         if (bodyHovered(mouseX, mouseY)) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT && contentHeight > bodyHeight() && scrollbar().contains(mouseX, mouseY)) {
+            if (button == Input.MOUSE_LEFT && contentHeight > bodyHeight() && scrollbar().contains(mouseX, mouseY)) {
                 var scrollbar = scrollbar();
                 var thumb = scrollbar.thumb(bodyHeight(), contentHeight, scrollOffset());
                 int arrow = scrollbar.arrowAt(mouseY);

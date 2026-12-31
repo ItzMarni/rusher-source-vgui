@@ -1,43 +1,97 @@
+import groovy.json.JsonOutput
+
 plugins {
     id 'java'
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
 }
+
+def minecraftVersions = project.minecraft_versions.split(',') as List
+def bridges = ['1.21.11', '26.2', '26.3']
 
 version = project.plugin_version
 group = project.maven_group
 base.archivesName = project.plugin_name
 
-repositories {
-    mavenCentral()
-    maven { url = 'https://maven.rusherhack.org/snapshots' }
+allprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.rusherhack.org/snapshots' }
+    }
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21 // 1.21.11 runs on Java 21
+    }
 }
 
+java { withSourcesJar() }
+
+sourceSets { stubs }
+
+// No Minecraft on this classpath, shared code has to go through a bridge
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
-    compileOnly "org.rusherhack:rusherhack-api:${project.minecraft_version}-SNAPSHOT"
+    compileOnly sourceSets.stubs.output
+    compileOnly "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    compileOnly 'com.google.code.gson:gson:2.13.2'
+    compileOnly("org.rusherhack:rusherhack-api:${minecraftVersions.first()}-SNAPSHOT") { transitive = false }
 }
 
-loom {
-    runConfigs.configureEach { ideConfigGenerated = false }
-}
+// Check the shared code against every other RusherHack API version
+minecraftVersions.drop(1).each { mc ->
+    def api = configurations.create("api_${mc}")
+    dependencies.add(api.name, "org.rusherhack:rusherhack-api:${mc}-SNAPSHOT") { transitive = false }
 
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 25
+    def compile = tasks.register("compileAgainst_${mc}", JavaCompile) {
+        source = sourceSets.main.java
+        classpath = api + configurations.compileClasspath.filter { !it.name.startsWith('rusherhack-api') }
+        destinationDirectory = layout.buildDirectory.dir("compileAgainst/${mc}")
+    }
+    tasks.named('check') { dependsOn compile }
 }
 
 processResources {
-    inputs.property 'version', project.version
-    inputs.property 'minecraft_version', project.minecraft_version
-    filesMatching('rusherhack-plugin.json') { expand(project: project) }
+    def values = [version: project.version, minecraftVersions: JsonOutput.toJson(minecraftVersions)]
+    inputs.properties values
+    filesMatching('rusherhack-plugin.json') { expand(values) }
+}
+
+configure(subprojects.findAll { it.path != ":bridge" }) { bridge ->
+    def mc = bridge.name
+    def obfuscated = mc == '1.21.11'
+    apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+    // 26.4+ reuses the 26.3 bridge, compiled only as a check
+    if (!bridges.contains(mc)) {
+        sourceSets.main.java.srcDirs = [rootProject.file('bridge/26.3/src/main/java')]
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${mc}"
+        if (obfuscated) mappings loom.officialMojangMappings()
+        compileOnly "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        compileOnly("org.rusherhack:rusherhack-api:${mc}-SNAPSHOT") { transitive = false }
+        compileOnly files(rootProject.sourceSets.main.java.classesDirectory)
+    }
+
+    loom.runConfigs.configureEach { ideConfigGenerated = false }
+    rootProject.tasks.named('check') { dependsOn bridge.tasks.named("classes") }
 }
 
 jar {
-    manifest.attributes('Minecraft-Version': project.minecraft_version)
+    manifest.attributes('Minecraft-Version': minecraftVersions.last())
+
+    bridges.each { mc ->
+        def output = project(":bridge:${mc}").tasks.named(mc == '1.21.11' ? 'remapJar' : 'jar')
+        from(output.map { zipTree(it.archiveFile) }) { exclude 'META-INF/**' }
+    }
+}
+
+sourcesJar {
+    bridges.each { from "bridge/${it}/src/main/java" }
 }

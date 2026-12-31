@@ -1,7 +1,5 @@
 package me.marni.sourcegui.render;
 
-import net.minecraft.util.ARGB;
-
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.graphic.VectorGraphic;
 
@@ -57,8 +55,8 @@ public enum SourceIcon {
     }
 
     private static VectorGraphic graphic(String svg, int size, int foreground, int shadow) throws IOException {
-        svg = svg.replace("#889180", String.format(Locale.ROOT, "#%06x", ARGB.transparent(foreground)));
-        svg = svg.replace("#282e22", String.format(Locale.ROOT, "#%06x", ARGB.transparent(shadow)));
+        svg = svg.replace("#889180", String.format(Locale.ROOT, "#%06x", Argb.transparent(foreground)));
+        svg = svg.replace("#282e22", String.format(Locale.ROOT, "#%06x", Argb.transparent(shadow)));
         return new VectorGraphic(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)), size, size);
     }
 

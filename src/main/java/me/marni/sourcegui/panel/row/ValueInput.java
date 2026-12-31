@@ -1,11 +1,9 @@
 package me.marni.sourcegui.panel.row;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
+import me.marni.sourcegui.platform.Input;
+import me.marni.sourcegui.platform.Platform;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
-
-import net.minecraft.client.Minecraft;
 
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.font.IFontRenderer;
@@ -49,13 +47,13 @@ final class ValueInput {
 
     private void setEditing(boolean editing) {
         this.editing = editing;
-        Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, editing);
+        Platform.get().setTextInput(this, editing);
     }
 
     void render(IRenderer2D renderer, IFontRenderer font, VguiStyle style,
             double x, double y, double width, double height, int fill, String display) {
         if (editing) {
-            Minecraft.getInstance().textInputManager().startTextInput(this);
+            Platform.get().setTextInput(this, true);
         }
 
         int textColor = invalid ? Vgui.ERROR_TEXT : style.palette().text();
@@ -76,13 +74,13 @@ final class ValueInput {
             return false;
         }
 
-        if (key == InputConstants.KEY_ESCAPE) {
+        if (key == Input.KEY_ESCAPE) {
             setEditing(false);
             invalid = false;
-        } else if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_TAB) {
+        } else if (key == Input.KEY_RETURN || key == Input.KEY_NUMPADENTER || key == Input.KEY_TAB) {
             invalid = !commit.test(input.getDisplayText());
             setEditing(invalid);
-            if (key == InputConstants.KEY_TAB && !invalid) {
+            if (key == Input.KEY_TAB && !invalid) {
                 return false;
             }
         } else {

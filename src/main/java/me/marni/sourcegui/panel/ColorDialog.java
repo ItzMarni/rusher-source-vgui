@@ -1,13 +1,11 @@
 package me.marni.sourcegui.panel;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
+import me.marni.sourcegui.platform.Input;
+import me.marni.sourcegui.platform.Platform;
+import me.marni.sourcegui.render.Argb;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
 import me.marni.sourcegui.render.WindowChrome;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.ARGB;
 
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.font.IFontRenderer;
@@ -161,7 +159,7 @@ public final class ColorDialog {
         }
 
         if (editingHex) {
-            Minecraft.getInstance().textInputManager().startTextInput(this);
+            Platform.get().setTextInput(this, true);
         }
 
         updateDrag(mouseX, mouseY);
@@ -283,14 +281,14 @@ public final class ColorDialog {
 
         Bounds bounds = opacityBounds();
         String percent = Math.round(edit.alpha() * 100 / 255f) + "%";
-        int rgb = ARGB.transparent(edit.color().getRGB());
+        int rgb = Argb.transparent(edit.color().getRGB());
 
         Vgui.text(font, "Opacity", bounds.x, contentY() + 127, leftWidth() - 38, 12, palette.muted());
         Vgui.text(font, percent, bounds.x + leftWidth() - 36, contentY() + 127, 36, 12, palette.text());
         style.bevel(renderer, bounds.x - 1, bounds.y - 1, bounds.width + 2, bounds.height + 2, palette.input(), true);
         style.checkerboard(renderer, bounds.x, bounds.y, bounds.width, bounds.height);
         renderer.drawGradientRectangle(bounds.x, bounds.y, bounds.x + bounds.width, bounds.y,
-                bounds.width, bounds.height, rgb, ARGB.opaque(rgb));
+                bounds.width, bounds.height, rgb, Argb.opaque(rgb));
 
         double markerX = bounds.x + (bounds.width - 1) * edit.alpha() / 255;
         renderer.drawRectangle(markerX - 1, bounds.y, 3, bounds.height, palette.shadow());
@@ -351,7 +349,7 @@ public final class ColorDialog {
             return;
         }
 
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || handleActionClick(mouseX, mouseY)) {
+        if (button != Input.MOUSE_LEFT || handleActionClick(mouseX, mouseY)) {
             return;
         }
 
@@ -411,7 +409,7 @@ public final class ColorDialog {
 
     private void setHexEditing(boolean editing) {
         editingHex = editing;
-        Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, editing);
+        Platform.get().setTextInput(this, editing);
     }
 
     private boolean startDrag(double mouseX, double mouseY) {
@@ -474,13 +472,13 @@ public final class ColorDialog {
     }
 
     public void key(int key, int keycode, int modifiers) {
-        if (key == InputConstants.KEY_ESCAPE) {
+        if (key == Input.KEY_ESCAPE) {
             close();
 
             return;
         }
 
-        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
+        if (key == Input.KEY_RETURN || key == Input.KEY_NUMPADENTER) {
             if (editingHex) {
                 finishHex();
             } else {
@@ -491,7 +489,7 @@ public final class ColorDialog {
             return;
         }
 
-        if (key == InputConstants.KEY_TAB) {
+        if (key == Input.KEY_TAB) {
             if (editingHex) {
                 finishHex();
             } else {

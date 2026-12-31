@@ -1,7 +1,6 @@
 package me.marni.sourcegui.panel;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
+import me.marni.sourcegui.platform.Input;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiPalette;
 import me.marni.sourcegui.render.VguiStyle;
@@ -163,7 +162,7 @@ public final class ChoicePopup {
         int index = optionAt(mouseX, mouseY);
         close();
 
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && index >= 0) {
+        if (button == Input.MOUSE_LEFT && index >= 0) {
             options.get(index).select().run();
         }
     }
@@ -186,19 +185,23 @@ public final class ChoicePopup {
         }
 
         int lastIndex = options.size() - 1;
-        switch (key) {
-            case InputConstants.KEY_ESCAPE, InputConstants.KEY_TAB -> close();
-            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_SPACE -> {
-                close();
-                options.get(highlightedIndex).select().run();
-            }
-            case InputConstants.KEY_UP -> highlightedIndex = Math.max(0, highlightedIndex - 1);
-            case InputConstants.KEY_DOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + 1);
-            case InputConstants.KEY_HOME -> highlightedIndex = 0;
-            case InputConstants.KEY_END -> highlightedIndex = lastIndex;
-            case InputConstants.KEY_PAGEUP -> highlightedIndex = Math.max(0, highlightedIndex - visibleCount);
-            case InputConstants.KEY_PAGEDOWN -> highlightedIndex = Math.min(lastIndex, highlightedIndex + visibleCount);
-            default -> {}
+        if (key == Input.KEY_ESCAPE || key == Input.KEY_TAB) {
+            close();
+        } else if (key == Input.KEY_RETURN || key == Input.KEY_NUMPADENTER || key == Input.KEY_SPACE) {
+            close();
+            options.get(highlightedIndex).select().run();
+        } else if (key == Input.KEY_UP) {
+            highlightedIndex = Math.max(0, highlightedIndex - 1);
+        } else if (key == Input.KEY_DOWN) {
+            highlightedIndex = Math.min(lastIndex, highlightedIndex + 1);
+        } else if (key == Input.KEY_HOME) {
+            highlightedIndex = 0;
+        } else if (key == Input.KEY_END) {
+            highlightedIndex = lastIndex;
+        } else if (key == Input.KEY_PAGEUP) {
+            highlightedIndex = Math.max(0, highlightedIndex - visibleCount);
+        } else if (key == Input.KEY_PAGEDOWN) {
+            highlightedIndex = Math.min(lastIndex, highlightedIndex + visibleCount);
         }
 
         revealHighlight();

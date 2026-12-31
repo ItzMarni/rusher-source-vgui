@@ -1,8 +1,7 @@
 package me.marni.sourcegui.panel.row;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import me.marni.sourcegui.panel.SourcePanel;
+import me.marni.sourcegui.platform.Input;
 
 import org.rusherhack.client.api.RusherHackAPI;
 import org.rusherhack.client.api.render.RenderContext;
@@ -46,7 +45,7 @@ public final class KeyRow extends Row {
 
     @Override
     protected boolean activate(double mx, double my, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button != Input.MOUSE_LEFT) {
             return false;
         }
 
@@ -76,9 +75,9 @@ public final class KeyRow extends Row {
             return false;
         }
 
-        if (key == InputConstants.KEY_DELETE || key == InputConstants.KEY_BACKSPACE) {
+        if (key == Input.KEY_DELETE || key == Input.KEY_BACKSPACE) {
             setter.accept(NullKey.INSTANCE);
-        } else if (key != InputConstants.KEY_ESCAPE) {
+        } else if (key != Input.KEY_ESCAPE) {
             setter.accept(RusherHackAPI.getBindManager().createKeyboardKey(key));
         }
 

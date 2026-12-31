@@ -9,3 +9,11 @@ pluginManagement {
 }
 
 rootProject.name = 'source-vgui'
+
+include 'bridge:1.21.11', 'bridge:26.2', 'bridge:26.3'
+['26.4', '26.4.1'].each {
+    include "bridge:${it}"
+    def dir = file(".gradle/compile-only/${it}")
+    dir.mkdirs()
+    project(":bridge:${it}").projectDir = dir
+}

@@ -1,6 +1,6 @@
 package me.marni.sourcegui.panel;
 
-import net.minecraft.util.ARGB;
+import me.marni.sourcegui.render.Argb;
 
 import org.rusherhack.client.api.setting.ColorSetting;
 
@@ -100,13 +100,13 @@ public final class ColorEdit {
     public Color color() {
         int rgb = Color.HSBtoRGB(hue, saturation, brightness);
 
-        return new Color(ARGB.color(alpha, rgb), true);
+        return new Color(Argb.color(alpha, rgb), true);
     }
 
     public int preview() {
         int rgb = color().getRGB();
 
-        return alphaAllowed() ? rgb : ARGB.opaque(rgb);
+        return alphaAllowed() ? rgb : Argb.opaque(rgb);
     }
 
     public void hue(float value) {
@@ -131,7 +131,7 @@ public final class ColorEdit {
     }
 
     public String hex() {
-        int rgb = ARGB.transparent(color().getRGB());
+        int rgb = Argb.transparent(color().getRGB());
         if (alphaAllowed()) {
             return String.format(Locale.ROOT, "%06X%02X", rgb, alpha);
         }
@@ -155,7 +155,7 @@ public final class ColorEdit {
         long parsed = Long.parseLong(value, 16);
         // The field uses RRGGBBAA, packed Minecraft colors use AARRGGBB.
         int rgb = (int) (value.length() == 8 ? parsed >>> 8 : parsed);
-        float[] hsv = Color.RGBtoHSB(ARGB.red(rgb), ARGB.green(rgb), ARGB.blue(rgb), null);
+        float[] hsv = Color.RGBtoHSB(Argb.red(rgb), Argb.green(rgb), Argb.blue(rgb), null);
 
         if (hsv[1] > 0) {
             hue = hsv[0];

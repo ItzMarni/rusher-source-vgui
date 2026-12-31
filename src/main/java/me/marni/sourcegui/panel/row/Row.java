@@ -1,8 +1,7 @@
 package me.marni.sourcegui.panel.row;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import me.marni.sourcegui.panel.SourcePanel;
+import me.marni.sourcegui.platform.Input;
 import me.marni.sourcegui.render.PixelGrid;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiPalette;
@@ -144,10 +143,10 @@ public class Row extends PanelItemBase<Row> {
         }
 
         if (!subItems.isEmpty()) {
-            boolean clickedExpandButton = button == InputConstants.MOUSE_BUTTON_LEFT && Vgui.contains(mx, my, disclosureX() - 1, y,
+            boolean clickedExpandButton = button == Input.MOUSE_LEFT && Vgui.contains(mx, my, disclosureX() - 1, y,
                     Vgui.DISCLOSURE_SIZE + 2, rowHeight());
 
-            if (button == InputConstants.MOUSE_BUTTON_RIGHT || clickedExpandButton) {
+            if (button == Input.MOUSE_RIGHT || clickedExpandButton) {
                 expanded = !expanded;
                 owner.handler().focus(null);
                 return true;
@@ -158,7 +157,7 @@ public class Row extends PanelItemBase<Row> {
     }
 
     protected boolean activate(double mx, double my, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && !subItems.isEmpty()) {
+        if (button == Input.MOUSE_LEFT && !subItems.isEmpty()) {
             expanded = !expanded;
             return true;
         }

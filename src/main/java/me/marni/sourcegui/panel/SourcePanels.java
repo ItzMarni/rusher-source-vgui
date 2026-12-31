@@ -1,7 +1,5 @@
 package me.marni.sourcegui.panel;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -10,11 +8,12 @@ import me.marni.sourcegui.panel.row.ChoiceRow;
 import me.marni.sourcegui.panel.row.ColorRow;
 import me.marni.sourcegui.panel.row.KeyRow;
 import me.marni.sourcegui.panel.row.Row;
+import me.marni.sourcegui.platform.Input;
+import me.marni.sourcegui.platform.Platform;
+import me.marni.sourcegui.render.Argb;
 import me.marni.sourcegui.render.PixelGrid;
 import me.marni.sourcegui.render.Vgui;
 import me.marni.sourcegui.render.VguiStyle;
-
-import net.minecraft.util.ARGB;
 
 import org.rusherhack.client.api.RusherHackAPI;
 import org.rusherhack.client.api.feature.module.IModule;
@@ -71,16 +70,13 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
         focus(null);
         releaseMouse();
 
-        var screen = mc.gui.screen();
-        if (screen != null) {
-            screen.onClose();
-        }
+        Platform.get().closeScreen();
     }
 
     private void releaseMouse() {
         menu.release();
         for (SourcePanel panel : panels) {
-            panel.mouseReleased(0, 0, InputConstants.MOUSE_BUTTON_LEFT);
+            panel.mouseReleased(0, 0, Input.MOUSE_LEFT);
         }
     }
 
@@ -89,15 +85,15 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
     }
 
     public PixelGrid pixelGrid() {
-        return new PixelGrid(mc.getWindow().getGuiScale() * getScale());
+        return new PixelGrid(Platform.get().guiScale() * getScale());
     }
 
     public double screenWidth() {
-        return mc.getWindow().getGuiScaledWidth() / getScale();
+        return Platform.get().guiWidth() / getScale();
     }
 
     public double screenHeight() {
-        return mc.getWindow().getGuiScaledHeight() / getScale();
+        return Platform.get().guiHeight() / getScale();
     }
 
     public void tooltip(String value) {
@@ -264,7 +260,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             focus(null);
             menu.release();
             for (SourcePanel panel : panels) {
-                panel.mouseReleased(0, 0, InputConstants.MOUSE_BUTTON_LEFT);
+                panel.mouseReleased(0, 0, Input.MOUSE_LEFT);
                 panel.showPage(null);
             }
 
@@ -284,7 +280,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             return;
         }
 
-        if (!mc.mouseHandler.isLeftPressed()) {
+        if (!Platform.get().isLeftMouseDown()) {
             releaseMouse();
 
             if (colorDialog != null) {
@@ -313,7 +309,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
         boolean building = renderer.isBuilding();
 
         if (!building) {
-            renderer.begin(context.graphics(), getFontRenderer());
+            Platform.get().begin(renderer, context, getFontRenderer());
         }
 
         try {
@@ -333,7 +329,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
     private void renderBackground() {
         var renderer = getRenderer();
         int dimAlpha = Math.round(theme.backgroundDim.getValue() * 255f / 100);
-        int dimColor = ARGB.color(dimAlpha, theme.palette().dimTint());
+        int dimColor = Argb.color(dimAlpha, theme.palette().dimTint());
 
         renderer.drawRectangle(0, 0, screenWidth(), screenHeight(), dimColor);
     }
@@ -496,7 +492,7 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
             return true;
         }
 
-        if (key == InputConstants.KEY_ESCAPE) {
+        if (key == Input.KEY_ESCAPE) {
             releaseMouse();
             focus(null);
         }
@@ -530,11 +526,11 @@ public final class SourcePanels extends PanelHandlerBase<SourcePanel> {
 
     @Override
     protected void consumeMouseRelease(double mouseX, double mouseY, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == Input.MOUSE_LEFT) {
             menu.release();
         }
 
-        if (colorDialog != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (colorDialog != null && button == Input.MOUSE_LEFT) {
             colorDialog.release();
         }
 

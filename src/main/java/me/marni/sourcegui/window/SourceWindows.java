@@ -1,8 +1,8 @@
 package me.marni.sourcegui.window;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import me.marni.sourcegui.SourceTheme;
+import me.marni.sourcegui.platform.Input;
+import me.marni.sourcegui.platform.Platform;
 import me.marni.sourcegui.render.PixelGrid;
 import me.marni.sourcegui.render.SourceIcon;
 import me.marni.sourcegui.render.Vgui;
@@ -32,7 +32,7 @@ public final class SourceWindows extends WindowHandlerBase {
     }
 
     public PixelGrid pixelGrid() {
-        return new PixelGrid(mc.getWindow().getGuiScale() * getScale());
+        return new PixelGrid(Platform.get().guiScale() * getScale());
     }
 
     @Override
@@ -89,12 +89,12 @@ public final class SourceWindows extends WindowHandlerBase {
         boolean building = getRenderer().isBuilding();
 
         if (!building) {
-            getRenderer().begin(context.graphics(), getFontRenderer());
+            Platform.get().begin(getRenderer(), context, getFontRenderer());
         }
 
         try {
-            controls.renderPopup(mouseX, mouseY, mc.getWindow().getGuiScaledWidth() / getScale(),
-                    mc.getWindow().getGuiScaledHeight() / getScale());
+            controls.renderPopup(mouseX, mouseY, Platform.get().guiWidth() / getScale(),
+                    Platform.get().guiHeight() / getScale());
         } finally {
             if (!building) {
                 getRenderer().end();
@@ -136,7 +136,7 @@ public final class SourceWindows extends WindowHandlerBase {
 
         var chrome = new WindowChrome(x, y, width, height);
 
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == Input.MOUSE_LEFT) {
             if (chrome.overButton(0, mouseX, mouseY)) {
                 window.onClose();
 
