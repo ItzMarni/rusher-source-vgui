@@ -84,6 +84,7 @@ configure(subprojects.findAll { it.path != ":bridge" }) { bridge ->
 }
 
 jar {
+    archiveClassifier = "mc${minecraftVersions.first()}-${minecraftVersions.last()}"
     manifest.attributes('Minecraft-Version': minecraftVersions.last())
 
     bridges.each { mc ->
